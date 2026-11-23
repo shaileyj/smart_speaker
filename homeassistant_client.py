@@ -38,3 +38,5 @@ def find_service_ids(domain):
         for s in services:
             print(s)
 
+if __name__ == "__main__":
+    general_service("fan", "turn_on", "fan.shaileys_room_shaileys_ceiling_fan")

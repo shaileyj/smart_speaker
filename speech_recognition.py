@@ -1,7 +1,8 @@
 from faster_whisper import WhisperModel
 
 
-def record_speech(filename):
+def transcribe_speech(filename):
+    print("Beginning speech recognition...")
     model_size = "small"
 
     # Run on GPU with FP16
@@ -20,4 +21,5 @@ def record_speech(filename):
         result += segment.text
     return result
 
-print(record_speech("audio.mp3"))
+if __name__ == "__main__":
+    print(transcribe_speech("audio.mp3"))
