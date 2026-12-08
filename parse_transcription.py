@@ -15,13 +15,15 @@ from word2number import w2n
 # What is the [period] weather forecast? (ex: What is the hourly weather forecast?)
 # Set the thermostat to [heat/cool] [temperature] (ex: set the thermostat to heat 75 degrees)
 
-shaileys_room = {"fan":"fan.shaileys_room_shaileys_ceiling_fan", "light":"light.shaileys_room_fan"}
-shawns_bedroom= {"light":"light.shawns_bedroom_main_lights", "fan": "fan.my_room_shawns_ceiling_fan"}
-master_bedroom={"light":"light.master_bedroom_main_lights", "fan": "fan.master_bedroom_master_bedroom_fan",
-                "accent lights": "switch.master_bedroom_accent_lights"}
+shaileys_room = {"fan":"fan.shaileys_room_shaileys_ceiling_fan", "light":"light.shaileys_room_fan", "lights":"light.shaileys_room_fan"}
+shawns_bedroom= {"light":"light.shawns_bedroom_main_lights", "lights":"light.shawns_bedroom_main_lights", "fan": "fan.my_room_shawns_ceiling_fan"}
+master_bedroom={"light":"light.master_bedroom_main_lights", "lights": "light.master_bedroom_main_lights", "fan": "fan.master_bedroom_master_bedroom_fan",
+                "accent lights": "switch.master_bedroom_accent_lights", "accent light": "switch.master_bedroom_accent_lights"}
 shawns_bathroom={"exhaust": "switch.shawns_bathroom_exhaust_fan"}
 
 locations = {"shaley's room": shaileys_room,
+             "shealy's room" : shaileys_room,
+             "shaly's room" : shaileys_room,
              "shelly's room": shaileys_room,
              "shirley's room": shaileys_room,
              "shaylee's room" : shaileys_room,
@@ -34,7 +36,8 @@ locations = {"shaley's room": shaileys_room,
              "shawn's bathroom": shawns_bathroom,
              "shaun's bathroom": shawns_bathroom,
              "sean's bathroom": shawns_bathroom,
-             "master bedroom" : master_bedroom}
+             "master bedroom" : master_bedroom,
+             "my room" : shaileys_room}
 services = ["turn on", "turn off", "toggle", "increase speed", "decrease speed"]
 def parse_transcription(text):
     text = text.lower().strip(" .!?")
