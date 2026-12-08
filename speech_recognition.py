@@ -3,7 +3,7 @@ from faster_whisper import WhisperModel
 
 def transcribe_speech(filename, model):
     print("Beginning speech recognition...")
-    model_size = "small"
+    #model_size = "small"
 
     # Run on GPU with FP16
     #model = WhisperModel(model_size, device="cuda", compute_type="float16")

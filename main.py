@@ -5,15 +5,21 @@ import time
 from edge_impulse_linux.audio import AudioImpulseRunner
 import homeassistant_client
 from parse_transcription import parse_transcription
-from record_voice import record
+from record_voice import record, play_sound
 from speech_recognition import transcribe_speech
 from faster_whisper import WhisperModel
+import pyttsx3
+
 
 audio_filename = "speech.wav"
 modelfile = "/home/smartsort/smart_speaker/modelfile.eim"
 selected_device_id = 5
+engine = pyttsx3.init()
+engine.setProperty("rate", 120)
+#load models beforehand?
+whisper = WhisperModel("tiny", device="cpu", compute_type="int8")
 
-def wait_for_keyword():
+def main():
     with AudioImpulseRunner(modelfile) as runner:
         try:
             model_info = runner.init()
@@ -26,39 +32,37 @@ def wait_for_keyword():
             #if len(args) >= 2:
             #    selected_device_id=int(args[1])
             #    print("Device ID "+ str(selected_device_id) + " has been provided as an argument.")
+            keyword_buffer = 0
 
             for res, audio in runner.classifier(device_id=selected_device_id):
-                if "classification" in res["result"].keys():
+                if keyword_buffer > 0 :
+                    keyword_buffer -= 1
+                else:
                     print('Result (%d ms.) ' % (res['timing']['dsp'] + res['timing']['classification']), end='')
                     for label in labels:
                         score = res['result']['classification'][label]
                         print('%s: %.2f\t' % (label, score), end='')
                     print('', flush=True)
                     if res['result']['classification']['raspberry'] > 0.8:
-                        return
-                elif "freeform" in res['result'].keys():
-                    print('Result (%d ms.)' % (res['timing']['dsp'] + res['timing']['classification']))
-                    for i in range(0, len(res['result']['freeform'])):
-                        print(f'    Freeform output {i}:', ", ".join(f"{x:.4f}" for x in res['result']['freeform'][i]))
-                else:
-                    print('Result (%d ms.)' % (res['timing']['dsp'] + res['timing']['classification']))
-                    print(res['result'])
+                        play_sound("ding.wav")
+                        keyword_buffer = 4
+                        record(audio_filename)
+                        text = transcribe_speech(audio_filename, whisper)
+                        try:
+                            result = parse_transcription(text)
+                            if result:
+                                engine.say(result)
+                                engine.runAndWait()
+                                engine.stop()
+                        except KeyError:
+                            engine.say("Error parsing command")
+                            engine.runAndWait()
+                            engine.stop()
 
         finally:
             if (runner):
                 runner.stop()
 
-
-def main():
-    #load models beforehand?
-    whisper = WhisperModel("tiny", device="cpu", compute_type="int8")
-
-    wait_for_keyword()
-    record(audio_filename)
-    text = transcribe_speech(audio_filename, whisper)
-    args = parse_transcription(text)
-    if not args:
-        print('Error parsing command')
 
 if __name__ == "__main__":
     main()
