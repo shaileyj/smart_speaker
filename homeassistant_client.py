@@ -19,10 +19,14 @@ def get_today_weather():
         response = client.trigger_service_with_response("weather", "get_forecasts", entity_id="weather.forecast_home", type="daily")
     return response[1]['weather.forecast_home']['forecast'][0]
 
-def set_thermostat_temp(temp, mode):
+def set_thermostat_temp(temp, mode, is_downstairs):
     client = Client(api_url, token)
     with client:
-        client.trigger_service("climate", "set_temperature", entity_id="climate.nest_thermostat_2", temperature=temp, hvac_mode=mode)
+        if is_downstairs:
+            client.trigger_service("climate", "set_temperature", entity_id="climate.nest_thermostat",
+                                   temperature=temp, hvac_mode=mode)
+        else:
+            client.trigger_service("climate", "set_temperature", entity_id="climate.nest_thermostat_2", temperature=temp, hvac_mode=mode)
 
 def check_api_running():
     client = Client(api_url, token)

@@ -14,31 +14,44 @@ from word2number import w2n
 #    - also need to account for misspellings like Sean, Shaun, shaley, Shaley, Shaylee, etc.
 # What is the [period] weather forecast? (ex: What is the hourly weather forecast?)
 # Set the thermostat to [heat/cool] [temperature] (ex: set the thermostat to heat 75 degrees)
-lights = {}
-switches = {}
-fans = {"fan in shaley's room": "fan.shaileys_room_shaileys_ceiling_fan",
-        "fan in shelly's room": "fan.shaileys_room_shaileys_ceiling_fan",
-        "fan in shirley's room": "fan.shaileys_room_shaileys_ceiling_fan",
-        "fan in shaylee's room": "fan.shaileys_room_shaileys_ceiling_fan",
-        "fan in shailey's room": "fan.shaileys_room_shaileys_ceiling_fan",
-        "fan in shailie's room": "fan.shaileys_room_shaileys_ceiling_fan",
-        "fan in shae lee's room": "fan.shaileys_room_shaileys_ceiling_fan",
-        "shailey's room fan": "fan.shaileys_room_shaileys_ceiling_fan",
-        "shaley's room fan" : "fan.shaileys_room_shaileys_ceiling_fan",
-        "shaylee's room fan" : "fan.shaileys_room_shaileys_ceiling_fan",
-        "shelly's room fan" : "fan.shaileys_room_shaileys_ceiling_fan",
-        "shirley's room fan" : "fan.shaileys_room_shaileys_ceiling_fan",
-        "shailie's room fan" : "fan.shaileys_room_shaileys_ceiling_fan",
-        "shae lee's room fan" : "fan.shaileys_room_shaileys_ceiling_fan"}
 
-domains = {"light": lights, "switch": switches, "fan": fans}
+shaileys_room = {"fan":"fan.shaileys_room_shaileys_ceiling_fan", "light":"light.shaileys_room_fan"}
+shawns_bedroom= {"light":"light.shawns_bedroom_main_lights", "fan": "fan.my_room_shawns_ceiling_fan"}
+master_bedroom={"light":"light.master_bedroom_main_lights", "fan": "fan.master_bedroom_master_bedroom_fan",
+                "accent lights": "switch.master_bedroom_accent_lights"}
+shawns_bathroom={"exhaust": "switch.shawns_bathroom_exhaust_fan"}
+
+locations = {"shaley's room": shaileys_room,
+             "shelly's room": shaileys_room,
+             "shirley's room": shaileys_room,
+             "shaylee's room" : shaileys_room,
+             "shailie's room" : shaileys_room,
+             "shae lee's room" : shaileys_room,
+             "shailey's room" : shaileys_room,
+             "shawn's room" : shawns_bedroom,
+             "shaun's room" : shawns_bedroom,
+             "sean's room" : shawns_bathroom,
+             "shawn's bathroom": shawns_bathroom,
+             "shaun's bathroom": shawns_bathroom,
+             "sean's bathroom": shawns_bathroom,
+             "master bedroom" : master_bedroom}
 services = ["turn on", "turn off", "toggle", "increase speed", "decrease speed"]
 def parse_transcription(text):
     text = text.lower().strip(" .!?")
     print(text)
     mode_i = text.find("heat")
-    if mode_i != -1:
-        mode = "heat"
+    if mode_i == -1:
+        mode_i = text.find("cool")
+    if mode_i != -1: #either heat or cool was found
+        mode = text[mode_i:mode_i+4] # set to the value of "heat" or "cool", respectively
+
+        if text.find("upstairs") != -1: #find which thermostat to adjust
+            is_downstairs = False
+        elif text.find("downstairs") != -1:
+            is_downstairs = True
+        else:
+            return None
+
         temperature = text[mode_i+5:]
         if temperature[0].isdigit():
             i = 0
@@ -47,23 +60,9 @@ def parse_transcription(text):
             temperature = temperature[:i]
         else:
             temperature = w2n.word_to_num(temperature)
-        print(mode, temperature)
-        homeassistant_client.set_thermostat_temp(temperature, mode)
-        return mode, temperature
-
-    elif text.find("cool") != -1:
-        mode_i = text.find("cool")
-        mode = "cool"
-        temperature = text[mode_i + 5:]
-        if temperature[0].isdigit():
-            i = 0
-            while temperature[i].isdigit():
-                i += 1
-            temperature = temperature[:i]
-        else:
-            temperature = w2n.word_to_num(temperature)
-        print(mode, temperature)
-        homeassistant_client.set_thermostat_temp(temperature, mode)
+        print(mode, temperature, is_downstairs)
+        homeassistant_client.set_thermostat_temp(temperature, mode, is_downstairs)
+        return mode, temperature, is_downstairs
 
     elif "weather" in text:
         return homeassistant_client.get_today_weather()
@@ -73,27 +72,21 @@ def parse_transcription(text):
         name_i = text.find("the") + 4
         service = text[:name_i-5]
         service = service.replace(" ", "_")
-        possible_name = text[name_i:]
+        location_i = text.find("in") + 3
+        possible_name = text[name_i:location_i-4]
+        location = locations[text[location_i:]]
+        entity_id = location[possible_name]
+        domain = entity_id[:entity_id.find(".")]
         print("service:", service)
         print("name:", possible_name)
         #print("!" + service + "!")
         #print("!" + possible_name + "!")
 
-        #use stored dictionary of possibilities to map to appropriate entity_id
-        actual_domain = None
-        for p_domain in domains.keys():
-            if p_domain in possible_name:
-                if possible_name in domains[p_domain]:
-                    entity_id = domains[p_domain][possible_name]
-                    actual_domain = p_domain
-        if not actual_domain:
-            return None
-        else:
-            print(actual_domain, service, entity_id)
-            homeassistant_client.general_service(actual_domain, service, entity_id)
-            return actual_domain, service, entity_id
+        print(domain, service, entity_id)
+        homeassistant_client.general_service(domain, service, entity_id)
+        return domain, service, entity_id
 
 
 if __name__ == "__main__":
-    text = "set temperature to heat 72 degrees Fahrenheit"
+    text = "toggle the accent lights in master bedroom"
     print(parse_transcription(text))
