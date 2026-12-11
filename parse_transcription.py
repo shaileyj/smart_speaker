@@ -15,7 +15,7 @@ from word2number import w2n
 # What is the [period] weather forecast? (ex: What is the hourly weather forecast?)
 # Set the thermostat to [heat/cool] [temperature] (ex: set the thermostat to heat 75 degrees)
 
-shaileys_room = {"fan":"fan.shaileys_room_shaileys_ceiling_fan", "light":"light.shaileys_room_fan", "lights":"light.shaileys_room_fan"}
+shaileys_room = {"fan":"fan.shaileys_room_fan", "light":"light.shaileys_room_fan", "lights":"light.shaileys_room_fan"}
 shawns_bedroom= {"light":"light.shawns_bedroom_main_lights", "lights":"light.shawns_bedroom_main_lights", "fan": "fan.my_room_shawns_ceiling_fan"}
 master_bedroom={"light":"light.master_bedroom_main_lights", "lights": "light.master_bedroom_main_lights", "fan": "fan.master_bedroom_master_bedroom_fan",
                 "accent lights": "switch.master_bedroom_accent_lights", "accent light": "switch.master_bedroom_accent_lights"}
@@ -53,7 +53,7 @@ def parse_transcription(text):
         elif text.find("downstairs") != -1:
             is_downstairs = True
         else:
-            return None
+            return
 
         temperature = text[mode_i+5:]
         if temperature[0].isdigit():
@@ -65,7 +65,7 @@ def parse_transcription(text):
             temperature = w2n.word_to_num(temperature)
         print(mode, temperature, is_downstairs)
         homeassistant_client.set_thermostat_temp(temperature, mode, is_downstairs)
-        return mode, temperature, is_downstairs
+        return "Success" #mode, temperature, is_downstairs
 
     elif "weather" in text:
         return homeassistant_client.get_today_weather()
@@ -80,14 +80,19 @@ def parse_transcription(text):
         location = locations[text[location_i:]]
         entity_id = location[possible_name]
         domain = entity_id[:entity_id.find(".")]
+
         print("service:", service)
         print("name:", possible_name)
         #print("!" + service + "!")
         #print("!" + possible_name + "!")
 
         print(domain, service, entity_id)
-        homeassistant_client.general_service(domain, service, entity_id)
-        return domain, service, entity_id
+        for s in services:
+            if service in s:
+                homeassistant_client.general_service(domain, s, entity_id)
+                return "Success" #domain, service, entity_id
+
+        return
 
 
 if __name__ == "__main__":

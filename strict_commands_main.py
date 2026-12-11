@@ -43,7 +43,7 @@ def main():
                         score = res['result']['classification'][label]
                         print('%s: %.2f\t' % (label, score), end='')
                     print('', flush=True)
-                    if res['result']['classification']['raspberry'] > 0.8:
+                    if res['result']['classification']['raspberry'] > 0.9:
                         play_sound("ding.wav")
                         keyword_buffer = 4
                         record(audio_filename)

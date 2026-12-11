@@ -21,4 +21,5 @@ def transcribe_speech(filename, model):
     return result
 
 if __name__ == "__main__":
-    print(transcribe_speech("audio.mp3"))
+    model = WhisperModel("tiny.en", device = "cpu", compute_type = "int8")
+    print(transcribe_speech("output.wav", model))
