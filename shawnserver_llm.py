@@ -79,19 +79,20 @@ def llm_assistant():
         }
     ] #LLM can use these tools to make function calls
     llm_prompt = ""
-    with open("llm_prompt.txt", "r") as file:
+    with open("data/llm_prompt.txt", "r") as file:
         for line in file:
             llm_prompt += line
     messages = [{"role": "developer", "content": llm_prompt}]
 
     while True:
-        play_sound("ding.wav")
-        record("speech.wav")
-        user_prompt = transcribe_speech("speech.wav", whisper)
+        play_sound("data/ding.wav")
+        record("data/speech.wav")
+        user_prompt = transcribe_speech("data/speech.wav", whisper)
         if "quit" in user_prompt.lower():
             return
         messages.append({"role":"user", "content": user_prompt})
         
+        start_time = time.perf_counter()
         completion = client.chat.completions.create(
             model="local-model",
             messages= messages,
@@ -99,6 +100,7 @@ def llm_assistant():
             tool_choice = "auto",
             reasoning_effort = "none"
         )
+        end_time = time.perf_counter()
         if "quit" in completion.choices[0].message.content.lower():
             return
         messages.append({"role": "assistant", "content": completion.choices[0].message.content})
@@ -129,6 +131,32 @@ def llm_assistant():
                 engine.say(completion.choices[0].message.content)
                 engine.runAndWait()
                 engine.stop()
+
+def time_llm(messages, expected):
+    times = []
+    accurate = []
+    client = openai.OpenAI(base_url="http://shawnserver:8082/v1", api_key="no-key-required")
+    for i in len(messages):
+        start_time = time.perf_counter()
+        completion = client.chat.completions.create(
+            model="local-model",
+            messages= messages,
+            tools = tools,
+            tool_choice = "auto",
+            reasoning_effort = "none"
+        )
+        end_time = time.perf_counter()
+        times.append(end_time - start_time)
+        kwargs = json.loads(completion.choices[0].message.tool_calls[0].function.arguments)
+        function = completion.choices[0].message.tool_calls[0].function.name
+        accurate.append(expected[i][0] == function and expected[i][1] == kwargs)
+
+    print(times)
+    print("average time:", sum(times)/10)
+    print(accurate)
+    print("accuray: ", accurate.count(True)/10)
+
+
 
 if __name__ == "__main__":
     llm_assistant()

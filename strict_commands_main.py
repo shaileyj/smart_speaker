@@ -11,8 +11,8 @@ from faster_whisper import WhisperModel
 import pyttsx3
 
 
-audio_filename = "speech.wav"
-modelfile = "/home/smartsort/smart_speaker/modelfile.eim"
+audio_filename = "data/speech.wav"
+modelfile = "/home/smartsort/smart_speaker/data/modelfile.eim"
 selected_device_id = 5
 engine = pyttsx3.init()
 engine.setProperty("rate", 120)
@@ -44,7 +44,7 @@ def main():
                         print('%s: %.2f\t' % (label, score), end='')
                     print('', flush=True)
                     if res['result']['classification']['raspberry'] > 0.9:
-                        play_sound("ding.wav")
+                        play_sound("data/ding.wav")
                         keyword_buffer = 4
                         record(audio_filename)
                         text = transcribe_speech(audio_filename, whisper)

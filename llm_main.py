@@ -12,8 +12,8 @@ from request_shawn_llm import llm_assistant
 import pyttsx3
 
 
-audio_filename = "speech.wav"
-modelfile = "/home/smartsort/smart_speaker/modelfile.eim"
+audio_filename = "data/speech.wav"
+modelfile = "/home/smartsort/smart_speaker/data/modelfile.eim"
 selected_device_id = 5
 engine = pyttsx3.init()
 engine.setProperty("rate", 120)
