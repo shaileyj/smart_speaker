@@ -1,3 +1,6 @@
+"""Runs the LLM on shawnserver using audio/TTS, provides tools for requesting homeassistant + calls
+those functions when the LLM tries to call them, and runs in a loop until the user or LLM quits the session"""
+
 import openai
 import homeassistant_client
 import json
@@ -5,6 +8,7 @@ import pyttsx3
 from record_voice import record, play_sound
 from faster_whisper import WhisperModel
 from speech_recognition import transcribe_speech
+import time
 
 def llm_assistant():
     whisper = WhisperModel("tiny.en", device="cpu", compute_type="int8") #speech transcription
@@ -92,7 +96,6 @@ def llm_assistant():
             return
         messages.append({"role":"user", "content": user_prompt})
         
-        start_time = time.perf_counter()
         completion = client.chat.completions.create(
             model="local-model",
             messages= messages,
@@ -100,7 +103,6 @@ def llm_assistant():
             tool_choice = "auto",
             reasoning_effort = "none"
         )
-        end_time = time.perf_counter()
         if "quit" in completion.choices[0].message.content.lower():
             return
         messages.append({"role": "assistant", "content": completion.choices[0].message.content})

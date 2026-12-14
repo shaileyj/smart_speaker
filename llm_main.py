@@ -1,3 +1,5 @@
+"""Runs the full system using an LLM (currently uses the one on shawnserver, but can easily be swapped)"""
+
 import os
 import sys, getopt
 import signal
@@ -8,7 +10,7 @@ from parse_transcription import parse_transcription
 from record_voice import record, play_sound
 from speech_recognition import transcribe_speech
 from faster_whisper import WhisperModel
-from request_shawn_llm import llm_assistant
+from shawnserver_llm import llm_assistant
 import pyttsx3
 
 

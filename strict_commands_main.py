@@ -1,3 +1,7 @@
+"""Runs the full system using the parse_transcription function that only accepts commands
+in certain formats."""
+
+
 import os
 import sys, getopt
 import signal

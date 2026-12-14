@@ -1,3 +1,7 @@
+""" Provides simple functions for using the pyaudio library to record audio for 5 seconds and
+to play an audio file. """
+
+
 import wave
 import sys
 import pyaudio

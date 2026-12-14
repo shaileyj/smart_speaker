@@ -23,7 +23,7 @@ actual_text = ["what is the weather like", "set the upstairs thermostat to heat 
 start_time = time.perf_counter()
 #tiny_quant_en = WhisperModel("tiny.en", device="cpu", compute_type="int8")
 #tiny_quant = WhisperModel("tiny", device="cpu", compute_type="int8")
-#small_quant_en = WhisperModel("small", device="cpu", compute_type="int8")
+small_quant_en = WhisperModel("small", device="cpu", compute_type="int8")
 #small_quant = WhisperModel("small", device="cpu", compute_type="int8")
 end_time = time.perf_counter()
 print("load time:", end_time-start_time)

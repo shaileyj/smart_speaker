@@ -1,3 +1,8 @@
+"""This file runs the gemma3:1M LLM assistant and attempts to make it control lights, fans, etc.
+through homeassistant. However, in practice, I found that this does not work at all. You can still
+talk to it with TTS as a regular LLM (It's not particularly good at that either)."""
+
+
 from ollama import chat, ChatResponse
 import homeassistant_client
 import time
@@ -82,7 +87,7 @@ def llm_assistant():
     with open("data/gemma3_prompt.txt", "r") as file:
         for line in file:
             llm_prompt += line
-    messages = [{"role": "developer", "content": llm_prompt}]
+    messages = [{"role": "user", "content": llm_prompt}]
     print("prompt: ")
     print(llm_prompt)
 
@@ -96,25 +101,24 @@ def llm_assistant():
         
         start_time = time.perf_counter()
         response = chat(
-            model = "gemma3:1b-it-qat",
+            model = "gemma3:270m",
             messages = messages,
             #tools = tools,
             #think = True
         )
         end_time = time.perf_counter()
+        answer = response.message.content.lower()
         print("response time:", end_time - start_time)
-        if "quit" in response.message.content.lower():
+        if "quit" in answer:
             return
         messages.append({"role": "assistant", "content": response.message.content})
-        print(response)
+        print(answer)
 
-        if response.message.tool_calls:
-            kwargs = json.loads(response.message.tool_calls[0].function.arguments)
-            function = response.message.tool_calls[0].function.name
-            print(kwargs)
-            print(type(kwargs))
+        if answer.split()[0] == "function":
+            answer = answer.split()
+            function = answer[1]
             print(function)
-            if function == "get_weather":
+            if function == "get_today_weather":
                 weather = homeassistant_client.get_today_weather()
                 messages.append({"role": "assistant", "content": weather})
                 print(weather)
@@ -123,9 +127,9 @@ def llm_assistant():
                 engine.stop()
                 #speak weather
             elif function == "general_service":
-                homeassistant_client.general_service(**kwargs)
+                homeassistant_client.general_service(*answer[2:])
             elif function == "set_thermostat_temp":
-                homeassistant_client.set_thermostat_temp(**kwargs)
+                homeassistant_client.set_thermostat_temp(*answer[2:])
 
         else:
             print(response.message.content)
