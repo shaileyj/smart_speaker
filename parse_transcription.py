@@ -1,3 +1,8 @@
+"""Manually extracts the parameters of a command from speech transcription of the user's words.
+This requires commands to follow a certain format (format depends on the command). If a command
+does not match any format, it simply fails, makes no requests to HomeAssistant, and returns nothing."""
+
+
 import homeassistant_client
 from word2number import w2n
 
@@ -93,7 +98,6 @@ def parse_transcription(text):
                 return "Success" #domain, service, entity_id
 
         return
-
 
 if __name__ == "__main__":
     text = "toggle the accent lights in master bedroom"

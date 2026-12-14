@@ -1,3 +1,7 @@
+""" Measures the accuracy and time of whisper speech transcription models on 10 custom
+test cases of possible audio inputs this particular system may hear"""
+
+
 import time
 from faster_whisper import WhisperModel
 from record_voice import record

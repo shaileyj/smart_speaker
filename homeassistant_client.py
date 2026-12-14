@@ -1,3 +1,8 @@
+"""Provides functions with a simple interface for requesting homeassistant. Includes basic request
+of general_service that doesn't return anything (requires domain, service, and entity_id),
+request for weather, and setting the thermostat."""
+
+
 from homeassistant_api import Client
 from datetime import datetime
 from API_token import token

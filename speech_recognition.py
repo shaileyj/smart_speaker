@@ -1,3 +1,5 @@
+"""Uses the faster_whisper model to perform speech transcription"""
+
 from faster_whisper import WhisperModel
 
 

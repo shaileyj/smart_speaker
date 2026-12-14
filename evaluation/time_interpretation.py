@@ -1,3 +1,7 @@
+"""This file contains one function that finds the average time to respond of the shawnserver LLM over a list of
+test case strings, runs the function on 10 examples the system may receive as inputs when the file is run
+These examples account for errors in speech transcription that may occur. """
+
 import openai
 import time
 import json
